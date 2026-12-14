@@ -1,0 +1,525 @@
+/* ============================================================
+   Cashier POS layout — 3-panel: categories | items | order
+   Touch-optimized for 80px+ buttons, RTL Arabic
+   ============================================================ */
+
+/* --- POS top navigation bar --- */
+.pos-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1a1a2e;
+  color: #fff;
+  padding: 0 16px;
+  height: 48px;
+  font-size: 15px;
+}
+.pos-topbar__right { display: flex; align-items: center; gap: 14px; }
+.pos-topbar__title { font-size: 18px; font-weight: 700; }
+.pos-topbar__user  { color: #b8954a; font-weight: 600; font-size: 14px; }
+.pos-topbar__nav   { display: flex; align-items: center; gap: 6px; }
+.pos-topbar__btn {
+  background: #2d2d4a;
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Cairo', sans-serif;
+  text-decoration: none;
+  transition: background 0.1s;
+}
+.pos-topbar__btn:hover { background: #3d3d5c; }
+.pos-topbar__btn--tables { background: #2980b9; }
+.pos-topbar__btn--tables:hover { background: #3498db; }
+.pos-topbar__btn--settings { background: #b8954a; }
+.pos-topbar__btn--settings:hover { background: #d4ac5e; }
+.pos-topbar__btn--logout { background: #c0392b; }
+.pos-topbar__btn--logout:hover { background: #e74c3c; }
+
+.pos {
+  display: grid;
+  grid-template-columns: 160px 1fr 340px;
+  grid-template-rows: 1fr;
+  height: calc(100vh - 48px);
+  gap: 0;
+  overflow: hidden;
+}
+
+/* --- Categories sidebar (right in RTL) --- */
+.pos__categories {
+  background: #2a2a2a;
+  padding: 8px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cat-btn {
+  display: block;
+  width: 100%;
+  min-height: 70px;
+  background: #3a3a3a;
+  color: #fff;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 10px 8px;
+  text-align: center;
+  transition: background 0.1s;
+}
+.cat-btn:active { transform: scale(0.97); }
+.cat-btn--active {
+  background: #b8954a;
+  border-color: #d4ac5e;
+}
+
+/* --- Items grid (center) --- */
+.pos__items {
+  background: #f4f1ea;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.item-btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #fff;
+  border: 1px solid #e0dcd4;
+  border-radius: 10px;
+  padding: 14px 12px;
+  min-height: 100px;
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  text-align: right;
+  transition: transform 0.05s, box-shadow 0.1s;
+}
+.item-btn:active { transform: scale(0.97); box-shadow: 0 0 0 rgba(0,0,0,0); }
+.item-btn__name { font-size: 20px; font-weight: 700; line-height: 1.3; color: #1d1d1d; }
+.item-btn__price { font-size: 17px; font-weight: 700; color: #8a6f30; margin-top: 8px; }
+
+.empty-msg {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px;
+  font-size: 20px;
+  color: #999;
+}
+
+/* --- Order panel (left in RTL) — distinct cream/beige tint --- */
+.pos__order {
+  background: #e8e2d4;
+  border-right: 3px solid #c9bfa8;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* #order-panel is the flex column itself so the item list (order-lines)
+   can scroll and the totals/Pay/Send stay pinned in view. */
+#order-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.order-head {
+  background: #2a2a2a;
+  color: #fff;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.order-title { font-size: 20px; font-weight: 700; }
+.order-num { font-size: 14px; color: #b8954a; }
+
+/* Timer bar */
+.order-timer {
+  background: #34495e;
+  color: #ecf0f1;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.order-timer__icon { font-size: 16px; }
+.order-timer__value { font-family: monospace; font-size: 16px; }
+
+.order-lines {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 10px;
+}
+
+.order-line {
+  padding: 8px 0;
+  border-bottom: 1px solid #d4cdb8;
+}
+.order-line--sent { opacity: 0.6; }
+.order-line__info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.order-line__name { font-size: 17px; font-weight: 600; }
+.order-line__price { font-size: 16px; font-weight: 700; color: #1d1d1d; }
+
+.order-line__controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.qty-btn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #f4f1ea;
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cairo', sans-serif;
+  color: #1d1d1d;
+}
+.qty-btn:active { background: #ddd; }
+.qty-btn--void { background: #fde8e8; color: #c0392b; border-color: #f5c6c6; }
+.qty-btn--void:active { background: #f5c6c6; }
+.qty-val {
+  width: 36px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.order-empty {
+  text-align: center;
+  padding: 40px 10px;
+  font-size: 18px;
+  color: #999;
+}
+
+/* Inline price edit (admin) */
+.inline-price-form { display: inline; }
+.price-edit-input {
+  width: 70px;
+  height: 28px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'Cairo', sans-serif;
+  background: #fff;
+  direction: ltr;
+}
+.price-edit-input:focus { border-color: #b8954a; outline: none; }
+.line-subtotal { color: #999; font-size: 12px; margin-right: 4px; }
+
+/* Cashier price button — tap to open admin-PIN price-edit overlay */
+.price-edit-btn {
+  background: none;
+  border: 1px dashed transparent;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: 'Cairo', sans-serif;
+  color: #1d1d1d;
+  cursor: pointer;
+  min-height: 28px;
+}
+.price-edit-btn:hover, .price-edit-btn:active { border-color: #b8954a; background: #fff8e7; }
+
+/* Per-item note + whole-order note inputs */
+.line-note-input {
+  width: 100%;
+  margin-top: 6px;
+  padding: 5px 8px;
+  border: 1px solid #e0d6c2;
+  border-radius: 6px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 13px;
+  background: #fffdf7;
+  direction: rtl;
+}
+.line-note-input:focus { border-color: #b8954a; outline: none; background: #fff; }
+.order-note-bar { margin-top: 10px; }
+.order-note-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #e0d6c2;
+  border-radius: 8px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 14px;
+  background: #fffdf7;
+  direction: rtl;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.order-note-input:focus { border-color: #b8954a; outline: none; background: #fff; }
+
+/* --- Totals --- */
+.order-totals {
+  padding: 10px 14px;
+  border-top: 2px solid #c9bfa8;
+  background: #ddd6c3;
+}
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  font-size: 16px;
+}
+.total-row--vat { color: #6b6b6b; font-size: 14px; }
+.total-row--grand {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1d1d1d;
+  border-top: 1px solid #ddd;
+  padding-top: 8px;
+  margin-top: 4px;
+}
+
+/* --- Table action bar (shown when order is linked to a floor table) --- */
+.order-table-actions {
+  display: flex;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #34495e;
+}
+.order-table-actions .action-btn {
+  flex: 1;
+  min-height: 40px;
+  font-size: 14px;
+}
+
+.order-move-bar {
+  padding: 6px 10px;
+  background: #2c3e50;
+}
+.move-select {
+  height: 38px;
+  border: 1px solid #556;
+  border-radius: 6px;
+  background: #2d2d4a;
+  color: #fff;
+  font-family: 'Cairo', sans-serif;
+  font-size: 14px;
+  padding: 0 8px;
+  width: 100%;
+}
+
+/* --- Action bar --- */
+.order-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #2a2a2a;
+}
+
+.action-btn {
+  min-height: 54px;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.action-btn:active { transform: scale(0.97); }
+
+.action-btn--hold   { background: #7f8c8d; }
+.action-btn--held   { background: #576574; }
+.action-btn--cancel { background: #c0392b; }
+.action-btn--send   { background: #2980b9; }
+.action-btn--pay    { background: #27ae60; grid-column: span 2; }
+.action-btn--invoice { background: #8e44ad; grid-column: span 3; }
+.action-btn--delete { background: #e74c3c; }
+
+/* --- Modal overlay --- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 16px;
+  padding: 28px 24px;
+  width: 90%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal__title {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 18px;
+  text-align: center;
+}
+.modal__totals {
+  background: #faf8f4;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 18px;
+}
+
+.modal__methods {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.method-btn {
+  flex: 1;
+  min-height: 54px;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  background: #fff;
+  font-family: 'Cairo', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.method-btn--active { background: #27ae60; color: #fff; border-color: #27ae60; }
+
+.modal__input-group {
+  margin-bottom: 14px;
+}
+.modal__input-group label {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.modal__input {
+  width: 100%;
+  height: 54px;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  font-family: 'Cairo', sans-serif;
+  direction: ltr;
+}
+.modal__input:focus { outline: none; border-color: #b8954a; }
+
+.modal__change {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #eafaf1;
+  padding: 14px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.modal__quick-cash {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.quick-btn {
+  height: 48px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #f4f1ea;
+  font-family: 'Cairo', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.quick-btn:active { background: #ddd; }
+.quick-btn--exact { grid-column: span 2; background: #d4edda; }
+
+.modal__actions {
+  display: flex;
+  gap: 10px;
+}
+.modal__actions .action-btn { flex: 1; }
+.modal__confirm { min-height: 60px; font-size: 22px; }
+
+/* Success modal */
+.modal--success { text-align: center; }
+.success-icon {
+  width: 80px;
+  height: 80px;
+  background: #27ae60;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+.success-change {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #eafaf1;
+  padding: 16px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  font-size: 22px;
+  font-weight: 700;
+}
+.success-amount { color: #27ae60; }
+
+/* Held orders */
+.held-list { display: flex; flex-direction: column; gap: 10px; }
+.held-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #faf8f4;
+  padding: 12px;
+  border-radius: 10px;
+}
+.held-item__num { font-size: 16px; font-weight: 700; }
+.held-item__meta { font-size: 14px; color: #6b6b6b; display: block; }
+
+/* Admin PIN modal */
+.modal-box {
+  background: #fff;
+  border-radius: 16px;
+}

@@ -1,0 +1,10 @@
+name_en,name_ar,price,barcode,category,printer,visible
+Water,مياه,2.00,,Soft Drinks,,YES
+Soda,مشروب غازي,3.00,,Soft Drinks,,YES
+Tea,شاي,3.00,,Hot Drinks,,YES
+Coffee,قهوة,5.00,,Hot Drinks,,YES
+Cappuccino,كابتشينو,8.00,,Hot Drinks,,YES
+Orange Juice,عصير برتقال,10.00,,Juice,,YES
+Lemon Mint,ليمون بالنعناع,10.00,,Juice,,YES
+Breakfast Offer,عرض الإفطار,15.00,,Offers,,YES
+Extra Ice,ثلج إضافي,1.00,,Extra,,YES

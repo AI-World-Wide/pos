@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cashier.css') }}">
+{% endblock %}
+
+{% block body %}
+<!-- Top navigation bar -->
+<header class="pos-topbar">
+  <div class="pos-topbar__right">
+    <span class="pos-topbar__title">{{ t.app_title }}</span>
+    {% if session.get('name_ar') %}
+      <span class="pos-topbar__user">{{ session.get('name_ar') }}</span>
+    {% endif %}
+  </div>
+  <nav class="pos-topbar__nav">
+    <a class="pos-topbar__btn pos-topbar__btn--tables" href="{{ url_for('tables.floor_plan') }}">{{ t.tables }}</a>
+    {% if session.get('role') in ['admin', 'cashier'] %}
+      <a class="pos-topbar__btn" href="{{ url_for('shift.index') }}">{{ t.shift }}</a>
+    {% endif %}
+    {% if session.get('role') == 'admin' %}
+      <a class="pos-topbar__btn" href="{{ url_for('reports.index') }}">{{ t.reports }}</a>
+    {% endif %}
+    {% if session.get('role') == 'admin' %}
+      <a class="pos-topbar__btn" href="{{ url_for('backoffice.items_list') }}">{{ t.item_management }}</a>
+      <a class="pos-topbar__btn pos-topbar__btn--settings" href="{{ url_for('settings.index') }}">{{ t.settings }}</a>
+    {% endif %}
+    {% if session.get('username') %}
+      <a class="pos-topbar__btn pos-topbar__btn--logout" href="{{ url_for('auth.logout') }}">{{ t.logout }}</a>
+    {% endif %}
+  </nav>
+</header>
+
+<div class="pos">
+  <!-- RIGHT PANEL: Categories -->
+  <aside class="pos__categories">
+    {% for c in categories %}
+      <button class="cat-btn {% if c.id == active_cat_id %}cat-btn--active{% endif %}"
+              hx-get="{{ url_for('cashier.get_items', cat_id=c.id) }}"
+              hx-target="#items-grid"
+              hx-swap="innerHTML"
+              onclick="document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('cat-btn--active'));this.classList.add('cat-btn--active')">
+        {{ c.name_ar }}
+      </button>
+    {% endfor %}
+  </aside>
+
+  <!-- CENTER PANEL: Items grid -->
+  <section class="pos__items">
+    <div id="items-grid" class="items-grid">
+      {% include "partials/items_grid.html" %}
+    </div>
+  </section>
+
+  <!-- LEFT PANEL: Current order -->
+  <aside class="pos__order">
+    <div id="order-panel">
+      {% include "partials/order_panel.html" %}
+    </div>
+  </aside>
+</div>
+
+<!-- Modal overlay -->
+<div id="modal-overlay" class="modal-overlay" style="display:none"
+     onclick="if(event.target===this){this.style.display='none';this.innerHTML=''}">
+</div>
+
+<!-- Admin PIN modal for non-admin delete/void -->
+<div id="admin-pin-overlay" class="modal-overlay" style="display:none"
+     onclick="if(event.target===this){this.style.display='none'}">
+  <div class="modal-box" style="max-width:320px;padding:24px;text-align:center" onclick="event.stopPropagation()">
+    <h3 style="margin-bottom:16px;font-size:20px">{{ t.admin_pin_required }}</h3>
+    <input type="password" id="admin-pin-input" class="form-input"
+           inputmode="numeric" pattern="[0-9]*" maxlength="6"
+           placeholder="****" style="font-size:28px;text-align:center;height:56px;margin-bottom:14px">
+    <div style="display:flex;gap:10px">
+      <button class="btn btn--primary" style="flex:1;min-height:48px;font-size:18px"
+              onclick="submitAdminPin()">{{ t.confirm }}</button>
+      <button class="btn btn--secondary" style="flex:1;min-height:48px;font-size:18px"
+              onclick="document.getElementById('admin-pin-overlay').style.display='none'">{{ t.cancel }}</button>
+    </div>
+    <div id="admin-pin-error" style="color:#e74c3c;margin-top:10px;display:none">{{ t.wrong_pin }}</div>
+  </div>
+</div>
+
+<!-- Price-edit overlay (cashier/waiter) — needs new price + admin PIN -->
+<div id="price-edit-overlay" class="modal-overlay" style="display:none"
+     onclick="if(event.target===this){this.style.display='none'}">
+  <div class="modal-box" style="max-width:360px;padding:24px;text-align:center" onclick="event.stopPropagation()">
+    <h3 style="margin-bottom:8px;font-size:20px">{{ t.edit_price }}</h3>
+    <div id="price-edit-item" style="color:#666;margin-bottom:14px;font-size:15px"></div>
+    <label style="display:block;text-align:right;font-size:13px;margin-bottom:4px">{{ t.new_price }}</label>
+    <input type="number" id="price-edit-input" class="form-input"
+           step="0.01" min="0"
+           style="font-size:24px;text-align:center;height:52px;margin-bottom:12px">
+    <label style="display:block;text-align:right;font-size:13px;margin-bottom:4px">{{ t.admin_pin_required }}</label>
+    <input type="password" id="price-edit-pin" class="form-input"
+           inputmode="numeric" pattern="[0-9]*" maxlength="6"
+           placeholder="****" style="font-size:24px;text-align:center;height:52px;margin-bottom:14px">
+    <div style="display:flex;gap:10px">
+      <button class="btn btn--primary" style="flex:1;min-height:48px;font-size:18px"
+              onclick="submitPriceEdit()">{{ t.confirm }}</button>
+      <button class="btn btn--secondary" style="flex:1;min-height:48px;font-size:18px"
+              onclick="document.getElementById('price-edit-overlay').style.display='none'">{{ t.cancel }}</button>
+    </div>
+    <div id="price-edit-error" style="color:#e74c3c;margin-top:10px;display:none">{{ t.wrong_pin }}</div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/htmx.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cashier.js') }}"></script>
+{% if auto_pay %}
+<script>
+// Auto-open payment modal after partial pay split
+document.addEventListener('DOMContentLoaded', function() {
+  var payBtn = document.querySelector('.action-btn--pay');
+  if (payBtn) payBtn.click();
+});
+</script>
+{% endif %}
+<script>
+var pendingAdminAction = null;
+function showAdminPinModal(actionUrl) {
+  pendingAdminAction = actionUrl;
+  var overlay = document.getElementById('admin-pin-overlay');
+  var input = document.getElementById('admin-pin-input');
+  document.getElementById('admin-pin-error').style.display = 'none';
+  input.value = '';
+  overlay.style.display = 'flex';
+  setTimeout(function(){ input.focus(); }, 100);
+}
+function submitAdminPin() {
+  if (!pendingAdminAction) return;
+  var pin = document.getElementById('admin-pin-input').value;
+  if (!pin) return;
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', pendingAdminAction, true);
+  xhr.setRequestHeader('X-Admin-Pin', pin);
+  xhr.setRequestHeader('HX-Request', 'true');
+  xhr.onload = function() {
+    if (xhr.status === 200 && xhr.responseText) {
+      document.getElementById('order-panel').innerHTML = xhr.responseText;
+      document.getElementById('admin-pin-overlay').style.display = 'none';
+      pendingAdminAction = null;
+      // Check if the item was actually removed (pin was correct)
+      if (typeof startOrderTimer === 'function') startOrderTimer();
+    } else {
+      document.getElementById('admin-pin-error').style.display = 'block';
+    }
+  };
+  xhr.send();
+}
+document.getElementById('admin-pin-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') submitAdminPin();
+});
+
+// --- Per-unit price edit (cashier/waiter): asks for new price + admin PIN ---
+var priceEditLineId = null;
+function showPriceEditModal(lineId, currentPrice, itemName) {
+  priceEditLineId = lineId;
+  var overlay = document.getElementById('price-edit-overlay');
+  document.getElementById('price-edit-item').textContent = itemName || '';
+  var priceInput = document.getElementById('price-edit-input');
+  priceInput.value = currentPrice.toFixed(2);
+  document.getElementById('price-edit-pin').value = '';
+  document.getElementById('price-edit-error').style.display = 'none';
+  overlay.style.display = 'flex';
+  setTimeout(function(){ priceInput.focus(); priceInput.select(); }, 100);
+}
+function submitPriceEdit() {
+  if (priceEditLineId == null) return;
+  var price = document.getElementById('price-edit-input').value;
+  var pin = document.getElementById('price-edit-pin').value;
+  if (price === '' || !pin) return;
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', '/order/edit-price/' + priceEditLineId, true);
+  xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+  xhr.setRequestHeader('X-Admin-Pin', pin);
+  xhr.setRequestHeader('HX-Request', 'true');
+  xhr.onload = function() {
+    if (xhr.status === 200 && xhr.responseText) {
+      document.getElementById('order-panel').innerHTML = xhr.responseText;
+      document.getElementById('price-edit-overlay').style.display = 'none';
+      priceEditLineId = null;
+      if (typeof startOrderTimer === 'function') startOrderTimer();
+    } else {
+      document.getElementById('price-edit-error').style.display = 'block';
+    }
+  };
+  xhr.send('price=' + encodeURIComponent(price));
+}
+document.getElementById('price-edit-pin').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') submitPriceEdit();
+});
+document.getElementById('price-edit-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') document.getElementById('price-edit-pin').focus();
+});
+</script>
+{% endblock %}
